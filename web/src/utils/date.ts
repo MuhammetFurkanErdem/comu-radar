@@ -13,7 +13,7 @@ export interface CountdownBadge {
   tone: CountdownTone
 }
 
-function getIstanbulYMD(date: Date): { year: number; month: number; day: number } {
+export function getIstanbulYMD(date: Date): { year: number; month: number; day: number } {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: TURKEY_TIMEZONE,
     year: 'numeric',
@@ -26,6 +26,42 @@ function getIstanbulYMD(date: Date): { year: number; month: number; day: number 
   const day = Number(parts.find((p) => p.type === 'day')?.value ?? 1)
 
   return { year, month, day }
+}
+
+export function toDateKey(year: number, monthIndexZeroBased: number, day: number): string {
+  const m = String(monthIndexZeroBased + 1).padStart(2, '0')
+  const d = String(day).padStart(2, '0')
+  return `${year}-${m}-${d}`
+}
+
+export function getIstanbulDateKey(value: string | Date | null): string | null {
+  const parsed = value instanceof Date ? value : parseDateSafe(value)
+  if (!parsed) return null
+
+  const { year, month, day } = getIstanbulYMD(parsed)
+  return toDateKey(year, month - 1, day)
+}
+
+export function formatEventTimeOnly(eventDate: string | null): string | null {
+  const parsed = parseDateSafe(eventDate)
+  if (!parsed) return null
+
+  const { hour, minute, isMidnight } = getIstanbulTimeHM(parsed)
+  if (isMidnight) return null
+  return `${hour}:${minute}`
+}
+
+export function formatDateKeyTurkish(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  if (!y || !m || !d) return dateKey
+  const noonUtc = new Date(Date.UTC(y, m - 1, d, 12, 0, 0))
+  return new Intl.DateTimeFormat('tr-TR', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    weekday: 'long',
+  }).format(noonUtc)
 }
 
 function getIstanbulDayStamp(date: Date): number {

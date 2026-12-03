@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Calendar,
+  CalendarPlus,
   ChevronDown,
   ChevronUp,
   Clock,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react'
 import type { RadarEvent } from '../types/event'
+import { buildGoogleCalendarUrl } from '../utils/calendar'
 import {
   formatEventDateFull,
   formatPostedAt,
@@ -59,6 +61,7 @@ export function EventModal({ event, onClose }: EventModalProps) {
   const clubProfileUrl = handle ? `https://www.instagram.com/${handle}/` : null
   const postUrl = normalizeExternalUrl(event.post_url)
   const registrationUrl = normalizeExternalUrl(event.registration_url)
+  const googleCalendarUrl = buildGoogleCalendarUrl(event)
 
   return (
     <div
@@ -190,17 +193,29 @@ export function EventModal({ event, onClose }: EventModalProps) {
           )}
 
           {/* Alt Aksiyon Butonları */}
-          <div className="mt-auto flex flex-col gap-2.5 border-t border-slate-800/80 pt-4 sm:flex-row">
+          <div className="mt-auto flex flex-wrap gap-2.5 border-t border-slate-800/80 pt-4">
             {registrationUrl && (
               <a
                 href={registrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-950/40 transition-all hover:from-cyan-400 hover:to-sky-400"
+                className="inline-flex min-w-[135px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-950/40 transition-all hover:from-cyan-400 hover:to-sky-400"
               >
-                <Ticket className="h-4 w-4" />
+                <Ticket className="h-4 w-4 shrink-0" />
                 <span>Kayıt Ol</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-80" />
+              </a>
+            )}
+
+            {googleCalendarUrl && (
+              <a
+                href={googleCalendarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-w-[145px] flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-200 transition-colors hover:border-emerald-400/70 hover:bg-emerald-500/25 hover:text-emerald-100"
+              >
+                <CalendarPlus className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span>Takvime Ekle</span>
               </a>
             )}
 
@@ -209,11 +224,11 @@ export function EventModal({ event, onClose }: EventModalProps) {
                 href={postUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-slate-600 hover:bg-slate-800"
+                className="inline-flex min-w-[155px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/70 px-4 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-slate-600 hover:bg-slate-800"
               >
-                <Instagram className="h-4 w-4 text-pink-400" />
+                <Instagram className="h-4 w-4 shrink-0 text-pink-400" />
                 <span>Instagram&apos;da Gör</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-70" />
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" />
               </a>
             )}
           </div>

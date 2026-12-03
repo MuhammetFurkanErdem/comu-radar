@@ -11,6 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { EventCalendar } from './components/EventCalendar'
 import { EventCard } from './components/EventCard'
 import { EventsGridSkeleton } from './components/EventCardSkeleton'
 import { EventModal } from './components/EventModal'
@@ -89,6 +90,17 @@ export default function App() {
       a.name.localeCompare(b.name, 'tr')
     )
   }, [clubs, events])
+
+  // Aylık takvim için yalnızca kulüp filtresine uyan tüm etkinlikler
+  const clubFilteredEvents = useMemo(() => {
+    if (selectedClubId === 'all') return events
+    return events.filter((event) => event.club_id === selectedClubId)
+  }, [events, selectedClubId])
+
+  const selectedClubName = useMemo(() => {
+    if (selectedClubId === 'all') return null
+    return clubOptions.find((club) => club.id === selectedClubId)?.name ?? null
+  }, [clubOptions, selectedClubId])
 
   // Arama ve kulüp filtresi uygulanmış temel liste
   const baseFilteredEvents = useMemo(() => {
@@ -419,6 +431,14 @@ export default function App() {
             ))}
           </div>
         )}
+
+        {/* Aylık Etkinlik Takvimi */}
+        <EventCalendar
+          events={clubFilteredEvents}
+          selectedClubName={selectedClubName}
+          loading={loading}
+          onSelectEvent={setSelectedEvent}
+        />
       </main>
 
       {/* Alt Bilgi */}

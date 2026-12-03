@@ -1,5 +1,6 @@
-import { Calendar, ExternalLink, Instagram, MapPin, Ticket } from 'lucide-react'
+import { Calendar, CalendarPlus, ExternalLink, Instagram, MapPin, Ticket } from 'lucide-react'
 import type { RadarEvent } from '../types/event'
+import { buildGoogleCalendarUrl } from '../utils/calendar'
 import {
   formatEventDateCard,
   getCountdownBadge,
@@ -21,6 +22,7 @@ export function EventCard({ event, onSelect }: EventCardProps) {
   const clubProfileUrl = handle ? `https://www.instagram.com/${handle}/` : null
   const postUrl = normalizeExternalUrl(event.post_url)
   const registrationUrl = normalizeExternalUrl(event.registration_url)
+  const googleCalendarUrl = buildGoogleCalendarUrl(event)
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -114,10 +116,23 @@ export function EventCard({ event, onSelect }: EventCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+              className="inline-flex min-w-[128px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-white"
             >
-              <Instagram className="h-3.5 w-3.5 text-pink-400" />
+              <Instagram className="h-3.5 w-3.5 shrink-0 text-pink-400" />
               <span>Instagram&apos;da Gör</span>
+            </a>
+          )}
+
+          {googleCalendarUrl && (
+            <a
+              href={googleCalendarUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-100"
+            >
+              <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span>Takvime Ekle</span>
             </a>
           )}
 
@@ -127,11 +142,11 @@ export function EventCard({ event, onSelect }: EventCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 shadow-md shadow-cyan-950/40 transition-all hover:from-cyan-400 hover:to-sky-400"
+              className="inline-flex min-w-[116px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 shadow-md shadow-cyan-950/40 transition-all hover:from-cyan-400 hover:to-sky-400"
             >
-              <Ticket className="h-3.5 w-3.5" />
+              <Ticket className="h-3.5 w-3.5 shrink-0" />
               <span>Kayıt Ol</span>
-              <ExternalLink className="h-3 w-3 opacity-80" />
+              <ExternalLink className="h-3 w-3 shrink-0 opacity-80" />
             </a>
           )}
         </div>
