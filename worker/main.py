@@ -17,7 +17,12 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from worker.analyzer import analyze_post, get_model_name
 from worker.db import get_active_clubs, get_existing_post_ids, save_event
-from worker.scraper import DEFAULT_MAX_POSTS_PER_CLUB, normalize_handle, scrape_club_posts
+from worker.scraper import (
+    DEFAULT_MAX_POSTS_PER_CLUB,
+    DEFAULT_POSTS_NEWER_THAN,
+    normalize_handle,
+    scrape_club_posts,
+)
 
 
 def _configure_console_encoding() -> None:
@@ -42,6 +47,12 @@ def _get_max_posts_per_club() -> int:
         return DEFAULT_MAX_POSTS_PER_CLUB
 
 
+def _get_posts_newer_than() -> str:
+    raw_value = os.getenv("POSTS_NEWER_THAN", DEFAULT_POSTS_NEWER_THAN)
+    cleaned = raw_value.strip().strip('"').strip("'")
+    return cleaned or DEFAULT_POSTS_NEWER_THAN
+
+
 def run() -> None:
     """Veri toplama, yapay zeka analizi ve Supabase kayıt akışını yürütür."""
     _configure_console_encoding()
@@ -50,12 +61,14 @@ def run() -> None:
     load_dotenv(dotenv_path=env_path)
 
     max_posts = _get_max_posts_per_club()
+    posts_newer_than = _get_posts_newer_than()
     model_name = get_model_name()
 
     print("=" * 64)
     print("comu-radar Worker Başlatıldı")
-    print(f"Ortam dosyası : {env_path}")
+    print(f"Ortam dosyası   : {env_path}")
     print(f"Kulüp başı limit: {max_posts} post")
+    print(f"Tarih filtresi  : {posts_newer_than}")
     print(f"Gemini modeli   : {model_name}")
     print("=" * 64)
 
@@ -95,9 +108,14 @@ def run() -> None:
 
     # 3. Apify ile son postları çek
     print(
-        f"\n[3/4] Apify üzerinden {len(target_handles)} kulübün son {max_posts} postu taranıyor..."
+        f"\n[3/4] Apify üzerinden {len(target_handles)} kulübün son {max_posts} postu "
+        f"(tarih filtresi: {posts_newer_than}) taranıyor..."
     )
-    posts = scrape_club_posts(target_handles, max_posts_per_club=max_posts)
+    posts = scrape_club_posts(
+        target_handles,
+        max_posts_per_club=max_posts,
+        posts_newer_than=posts_newer_than,
+    )
     print(f"Apify taraması tamamlandı. Toplam {len(posts)} post bulundu.")
 
     # Postları kulüp handle'ına göre grupla

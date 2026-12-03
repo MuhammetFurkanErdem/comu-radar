@@ -10,7 +10,8 @@ from urllib.parse import urlparse
 from apify_client import ApifyClient
 
 ACTOR_ID = "apify/instagram-post-scraper"
-DEFAULT_MAX_POSTS_PER_CLUB = 5
+DEFAULT_MAX_POSTS_PER_CLUB = 2
+DEFAULT_POSTS_NEWER_THAN = "2 days"
 
 
 def normalize_handle(handle: str | None) -> str:
@@ -83,7 +84,9 @@ def _extract_image_url(item: dict[str, Any]) -> str | None:
 
 
 def scrape_club_posts(
-    instagram_handles: list[str], max_posts_per_club: int | None = None
+    instagram_handles: list[str],
+    max_posts_per_club: int | None = None,
+    posts_newer_than: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Verilen Instagram kullanıcı adları için `apify/instagram-post-scraper` aktörünü
@@ -100,6 +103,10 @@ def scrape_club_posts(
         except ValueError:
             max_posts_per_club = DEFAULT_MAX_POSTS_PER_CLUB
 
+    if posts_newer_than is None:
+        posts_newer_than = os.getenv("POSTS_NEWER_THAN", DEFAULT_POSTS_NEWER_THAN)
+    posts_newer_than = posts_newer_than.strip().strip('"').strip("'") or DEFAULT_POSTS_NEWER_THAN
+
     # Kullanıcı adlarını normalize et ve sırayı koruyarak tekilleştir.
     cleaned_handles: list[str] = []
     seen_handles: set[str] = set()
@@ -113,9 +120,10 @@ def scrape_club_posts(
         return []
 
     client = ApifyClient(apify_token)
-    run_input = {
+    run_input: dict[str, Any] = {
         "username": cleaned_handles,
         "resultsLimit": max_posts_per_club,
+        "onlyPostsNewerThan": posts_newer_than,
     }
 
     run = client.actor(ACTOR_ID).call(run_input=run_input)

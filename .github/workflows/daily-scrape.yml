@@ -33,5 +33,6 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          MAX_POSTS_PER_CLUB: "5"
+          MAX_POSTS_PER_CLUB: "2"
+          POSTS_NEWER_THAN: "2 days"
         run: python worker/main.py
