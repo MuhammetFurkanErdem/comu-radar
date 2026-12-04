@@ -58,10 +58,10 @@ export function EventCard({ event, onSelect }: EventCardProps) {
       </div>
 
       {/* İçerik */}
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
         {/* Kulüp Bilgisi */}
         {event.club && (
-          <div className="mb-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             <span className="font-semibold text-cyan-300/95">
               {event.club.name}
             </span>
@@ -80,12 +80,12 @@ export function EventCard({ event, onSelect }: EventCardProps) {
         )}
 
         {/* Başlık */}
-        <h3 className="font-display mb-3 line-clamp-2 text-lg font-bold leading-snug text-slate-50 transition-colors group-hover:text-cyan-200">
+        <h3 className="font-display mb-2.5 line-clamp-2 text-base font-bold leading-snug text-slate-50 transition-colors group-hover:text-cyan-200 sm:mb-3 sm:text-lg">
           {event.title}
         </h3>
 
         {/* Tarih & Konum */}
-        <div className="mb-3.5 space-y-2 text-sm text-slate-300">
+        <div className="mb-3 space-y-1.5 text-xs text-slate-300 sm:mb-3.5 sm:space-y-2 sm:text-sm">
           <div className="flex items-start gap-2">
             <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400/90" />
             <span className="font-medium tabular-nums text-slate-200">
@@ -103,20 +103,20 @@ export function EventCard({ event, onSelect }: EventCardProps) {
 
         {/* 2 satırla sınırlı açıklama */}
         {event.description && (
-          <p className="mb-5 line-clamp-2 text-sm leading-relaxed text-slate-400">
+          <p className="mb-4 line-clamp-2 text-xs leading-relaxed text-slate-400 sm:mb-5 sm:text-sm">
             {event.description}
           </p>
         )}
 
-        {/* Alt Aksiyon Butonları */}
-        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-4">
+        {/* Alt Aksiyon Butonları (mobilde min 40px dokunma hedefi) */}
+        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3.5 sm:pt-4">
           {postUrl && (
             <a
               href={postUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-w-[128px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+              className="inline-flex min-h-[40px] flex-1 basis-[calc(50%-0.25rem)] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 hover:text-white sm:basis-auto"
             >
               <Instagram className="h-3.5 w-3.5 shrink-0 text-pink-400" />
               <span>Instagram&apos;da Gör</span>
@@ -129,7 +129,7 @@ export function EventCard({ event, onSelect }: EventCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-100"
+              className="inline-flex min-h-[40px] flex-1 basis-[calc(50%-0.25rem)] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-100 sm:basis-auto"
             >
               <CalendarPlus className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
               <span>Takvime Ekle</span>
@@ -142,7 +142,7 @@ export function EventCard({ event, onSelect }: EventCardProps) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-w-[116px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 shadow-md shadow-cyan-950/40 transition-all hover:from-cyan-400 hover:to-sky-400"
+              className="inline-flex min-h-[40px] flex-1 basis-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 shadow-md shadow-cyan-950/40 transition-all hover:from-cyan-400 hover:to-sky-400 sm:basis-auto"
             >
               <Ticket className="h-3.5 w-3.5 shrink-0" />
               <span>Kayıt Ol</span>

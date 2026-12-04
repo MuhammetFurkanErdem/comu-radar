@@ -301,22 +301,22 @@ export function EventCalendar({
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-slate-800/90 bg-[#0c1322]/85 shadow-xl shadow-black/30 backdrop-blur-md lg:grid lg:grid-cols-12">
+        <div className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0c1322]/85 shadow-xl shadow-black/30 backdrop-blur-md sm:rounded-3xl lg:grid lg:grid-cols-12">
           {/* Sol: Aylık Takvim */}
-          <div className="p-4 sm:p-6 lg:col-span-7">
+          <div className="min-w-0 p-3 sm:p-6 lg:col-span-7">
             {/* Ay Kontrol Çubuğu */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-5 sm:gap-3">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={handlePrevMonth}
                   aria-label="Önceki ay"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-[#070b14]/90 text-slate-300 transition-colors hover:border-cyan-500/40 hover:bg-slate-800/80 hover:text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#070b14]/90 text-slate-300 transition-colors hover:border-cyan-500/40 hover:bg-slate-800/80 hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
 
-                <h3 className="font-display min-w-[155px] text-center text-base font-bold text-white sm:text-lg">
+                <h3 className="font-display min-w-[126px] text-center text-sm font-bold text-white sm:min-w-[155px] sm:text-lg">
                   {TURKISH_MONTHS[viewMonth]} {viewYear}
                 </h3>
 
@@ -324,7 +324,7 @@ export function EventCalendar({
                   type="button"
                   onClick={handleNextMonth}
                   aria-label="Sonraki ay"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-[#070b14]/90 text-slate-300 transition-colors hover:border-cyan-500/40 hover:bg-slate-800/80 hover:text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-[#070b14]/90 text-slate-300 transition-colors hover:border-cyan-500/40 hover:bg-slate-800/80 hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -334,7 +334,7 @@ export function EventCalendar({
                 type="button"
                 onClick={handleGoToday}
                 disabled={isViewingCurrentMonth && selectedDateKey === todayInfo.dateKey}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-emerald-200 disabled:cursor-default disabled:opacity-45"
+                className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-700/80 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-emerald-200 disabled:cursor-default disabled:opacity-45 sm:px-3 sm:py-2"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>Bugüne Dön</span>
@@ -342,11 +342,11 @@ export function EventCalendar({
             </div>
 
             {/* Haftanın Günleri (Pzt - Paz) */}
-            <div className="mb-2 grid grid-cols-7 gap-1.5 text-center sm:gap-2">
+            <div className="mb-1.5 grid grid-cols-7 gap-1 text-center sm:mb-2 sm:gap-2">
               {TURKISH_WEEKDAYS_SHORT.map((dayName, idx) => (
                 <div
                   key={dayName}
-                  className={`py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:text-xs ${
+                  className={`py-1 text-[10px] font-semibold uppercase tracking-wide sm:py-1.5 sm:text-xs sm:tracking-wider ${
                     idx >= 5 ? 'text-cyan-400/70' : 'text-slate-400'
                   }`}
                 >
@@ -355,8 +355,8 @@ export function EventCalendar({
               ))}
             </div>
 
-            {/* Gün Hücreleri */}
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+            {/* Gün Hücreleri (360px ekranlarda taşmayacak kompakt yapı) */}
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {cells.map((cell) => {
                 const dayEvents = eventsByDateKey.get(cell.dateKey) ?? []
                 const eventCount = dayEvents.length
@@ -397,11 +397,11 @@ export function EventCalendar({
                       eventCount > 0 ? `, ${eventCount} etkinlik` : ''
                     }`}
                     aria-pressed={isSelected}
-                    className={`relative flex min-h-[56px] flex-col justify-between rounded-xl border p-1.5 text-left transition-all sm:min-h-[68px] sm:p-2 ${cellStyle}`}
+                    className={`relative flex min-h-[48px] min-w-0 flex-col justify-between overflow-hidden rounded-lg border p-1 text-left transition-all sm:min-h-[68px] sm:rounded-xl sm:p-2 ${cellStyle}`}
                   >
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex items-center justify-between gap-0.5">
                       <span
-                        className={`text-xs font-semibold tabular-nums sm:text-sm ${
+                        className={`text-[11px] font-semibold leading-none tabular-nums sm:text-sm ${
                           isToday && !isSelected ? 'text-emerald-300' : ''
                         }`}
                       >
@@ -411,15 +411,15 @@ export function EventCalendar({
                       {isToday && (
                         <span
                           title="Bugün"
-                          className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
                         />
                       )}
                     </div>
 
                     {eventCount > 0 && (
-                      <div className="mt-auto flex items-center justify-between gap-1 pt-1">
+                      <div className="mt-auto flex items-center pt-1">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums sm:px-2 ${
+                          className={`inline-flex max-w-full items-center gap-0.5 rounded-full px-1 py-0.5 text-[9px] font-bold leading-none tabular-nums sm:gap-1 sm:px-2 sm:text-[10px] ${
                             isSelected
                               ? 'bg-cyan-400 text-slate-950'
                               : isPastDay
@@ -428,7 +428,7 @@ export function EventCalendar({
                           }`}
                         >
                           <span
-                            className={`h-1.5 w-1.5 rounded-full ${
+                            className={`h-1 w-1 shrink-0 rounded-full sm:h-1.5 sm:w-1.5 ${
                               isSelected
                                 ? 'bg-slate-950'
                                 : isPastDay
