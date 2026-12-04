@@ -16,7 +16,13 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from worker.analyzer import analyze_post, get_model_name
-from worker.db import get_active_clubs, get_existing_post_ids, save_event
+from worker.db import (
+    find_similar_event,
+    get_active_clubs,
+    get_existing_post_ids,
+    merge_event,
+    save_event,
+)
 from worker.scraper import (
     DEFAULT_MAX_POSTS_PER_CLUB,
     DEFAULT_POSTS_NEWER_THAN,
@@ -141,6 +147,7 @@ def run() -> None:
     total_analyzed = 0
     total_events = 0
     total_saved = 0
+    total_merged = 0
     total_errors = 0
 
     processed_in_run: set[str] = set()
@@ -156,6 +163,7 @@ def run() -> None:
         club_analyzed = 0
         club_events = 0
         club_saved = 0
+        club_merged = 0
         club_errors = 0
 
         total_found += club_found
@@ -215,15 +223,39 @@ def run() -> None:
             }
 
             try:
-                save_event(event_payload)
-                existing_post_ids.add(post_id)
-                club_saved += 1
-                total_saved += 1
-                date_info = analysis.event_date or "Tarih belirtilmemiş"
-                location_info = analysis.location or "Konum belirtilmemiş"
-                print(
-                    f"  [KAYDEDİLDİ] {event_title} | Tarih: {date_info} | Yer: {location_info}"
+                similar_event = find_similar_event(
+                    club_id=str(club_id),
+                    title=event_title,
+                    event_date=analysis.event_date,
+                    exclude_post_id=post_id,
                 )
+
+                if similar_event is not None:
+                    _, updated_fields = merge_event(similar_event, event_payload)
+                    club_merged += 1
+                    total_merged += 1
+                    existing_title = similar_event.get("title") or "Bilinmeyen Etkinlik"
+                    if updated_fields:
+                        fields_text = ", ".join(updated_fields.keys())
+                        print(
+                            f"  [BİRLEŞTİRİLDİ] '{event_title}' -> mevcut '{existing_title}' "
+                            f"kaydıyla birleştirildi (güncellenen: {fields_text})"
+                        )
+                    else:
+                        print(
+                            f"  [BİRLEŞTİRİLDİ] '{event_title}' -> mevcut '{existing_title}' "
+                            f"kaydıyla eşleşti (yeni alan eklenmedi, mevcut kayıt korundu)"
+                        )
+                else:
+                    save_event(event_payload)
+                    existing_post_ids.add(post_id)
+                    club_saved += 1
+                    total_saved += 1
+                    date_info = analysis.event_date or "Tarih belirtilmemiş"
+                    location_info = analysis.location or "Konum belirtilmemiş"
+                    print(
+                        f"  [KAYDEDİLDİ] {event_title} | Tarih: {date_info} | Yer: {location_info}"
+                    )
             except Exception as exc:
                 club_errors += 1
                 total_errors += 1
@@ -232,7 +264,7 @@ def run() -> None:
         print(
             f"  Özet (@{handle}): {club_found} bulundu, {club_skipped} mevcut/atlandı, "
             f"{club_analyzed} analiz edildi, {club_events} etkinlik çıktı, "
-            f"{club_saved} kaydedildi"
+            f"{club_saved} kaydedildi, {club_merged} birleştirildi"
             + (f", {club_errors} hata" if club_errors else "")
         )
 
@@ -245,6 +277,7 @@ def run() -> None:
     print(f"Gemini ile analiz edilen    : {total_analyzed}")
     print(f"Etkinlik olarak tespit      : {total_events}")
     print(f"Supabase'e kaydedilen       : {total_saved}")
+    print(f"Mükerrer birleştirilen      : {total_merged}")
     print(f"Hata sayısı                 : {total_errors}")
     print("=" * 64)
 
