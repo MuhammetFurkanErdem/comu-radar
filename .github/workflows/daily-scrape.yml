@@ -3,7 +3,7 @@ name: Daily Instagram Event Scrape
 on:
   schedule:
     # Her gün Türkiye saatiyle 09:00 (UTC 06:00)
-    - cron: "0 6 * * *"
+    - cron: '0 6 * * 1,3,5'
   workflow_dispatch:
 
 jobs:
@@ -34,5 +34,5 @@ jobs:
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_POSTS_PER_CLUB: "2"
-          POSTS_NEWER_THAN: "2 days"
+          POSTS_NEWER_THAN: "4 days"
         run: python worker/main.py
